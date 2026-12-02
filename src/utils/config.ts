@@ -88,9 +88,14 @@ export function loadConfig(cwd: string = process.cwd()): AgentForgeConfig {
   }
 }
 
-export function saveConfig(config: AgentForgeConfig, cwd: string = process.cwd(), format: 'yaml' | 'json' = 'yaml'): string {
+export function saveConfig(
+  config: AgentForgeConfig,
+  cwd: string = process.cwd(),
+  format: 'yaml' | 'json' = 'yaml',
+  existingPath?: string
+): string {
   const fileName = format === 'json' ? 'agentforge.json' : '.agentforge.yaml';
-  const filePath = path.join(cwd, fileName);
+  const filePath = existingPath ?? path.join(cwd, fileName);
   
   if (format === 'json') {
     fs.writeFileSync(filePath, JSON.stringify(config, null, 2), 'utf-8');

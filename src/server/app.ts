@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { loadConfig, saveConfig } from '../utils/config';
+import { findConfigFile, loadConfig, saveConfig } from '../utils/config';
 import { syncAgentRules } from '../core/sync/engine';
 import { lintAgentRules } from '../core/linter/linter';
 import { extractSkeleton } from '../core/compressor/ast-extractor';
@@ -40,6 +40,23 @@ export function createServer(cwd: string = process.cwd()) {
       const config = req.body;
       saveConfig(config, cwd);
       res.json({ success: true, message: 'Configuration saved successfully!' });
+    } catch (err: any) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+
+  app.patch('/api/config/core', (req, res) => {
+    const rules: unknown = req.body?.rules;
+    if (!Array.isArray(rules) || !rules.every((rule: unknown) => typeof rule === 'string')) {
+      return res.status(400).json({ success: false, error: 'Core rules must be a list of text lines.' });
+    }
+
+    try {
+      const config = loadConfig(cwd);
+      const configPath = findConfigFile(cwd);
+      const format = configPath?.endsWith('.json') ? 'json' : 'yaml';
+      saveConfig({ ...config, rules: { ...config.rules, core: rules } }, cwd, format, configPath ?? undefined);
+      res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
     }
