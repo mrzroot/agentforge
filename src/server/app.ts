@@ -11,6 +11,12 @@ import { packRepository } from '../core/compressor/packer';
 
 export function createServer(cwd: string = process.cwd()) {
   const app = express();
+  // The API writes agent rule files; only answer requests addressed to this machine (blocks DNS rebinding).
+  app.use((req, res, next) => {
+    const host = (req.headers.host || '').replace(/:\d+$/, '');
+    if (['localhost', '127.0.0.1', '[::1]'].includes(host)) return next();
+    res.status(403).json({ error: 'AgentForge Web Studio only accepts requests to localhost' });
+  });
   app.use(express.json());
 
   // Serve static UI assets

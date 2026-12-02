@@ -211,7 +211,7 @@ export function createCli(): Command {
       const port = parseInt(options.port, 10);
       const app = createServer(process.cwd());
       
-      app.listen(port, () => {
+      app.listen(port, '127.0.0.1', () => {
         logger.success(`AgentForge Web Studio running at: ${chalk.bold.cyan(`http://localhost:${port}`)}`);
         logger.info(`Press Ctrl+C to stop.`);
       });
