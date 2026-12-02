@@ -239,7 +239,7 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-    .target-badge.selected {
+    .target-badge:has(input:checked) {
       background: rgba(99, 102, 241, 0.2);
       border-color: var(--accent);
       color: #c7d2fe;
@@ -282,6 +282,8 @@
     .issue-CRITICAL { border-left-color: var(--rose); }
     .issue-WARNING { border-left-color: var(--amber); }
     .issue-INFO { border-left-color: var(--cyan); }
+    .target-badge input { accent-color: var(--cyan); margin-inline-end: 6px; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -295,10 +297,10 @@
       <span class="pill">v1.0.0</span>
     </div>
     <div class="nav-tabs">
-      <button class="tab-btn active" onclick="showTab('sync')">🔄 Multi-Agent Sync</button>
-      <button class="tab-btn" onclick="showTab('compress')">⚡ Token Compressor</button>
-      <button class="tab-btn" onclick="showTab('lint')">🛡️ Rule Linter</button>
-      <button class="tab-btn" onclick="showTab('skills')">🧩 Skills Library</button>
+      <button class="tab-btn active" onclick="showTab('sync', this)">🔄 Multi-Agent Sync</button>
+      <button class="tab-btn" onclick="showTab('compress', this)">⚡ Token Compressor</button>
+      <button class="tab-btn" onclick="showTab('lint', this)">🛡️ Rule Linter</button>
+      <button class="tab-btn" onclick="showTab('skills', this)">🧩 Skills Library</button>
     </div>
   </header>
 
@@ -312,23 +314,26 @@
             Select the agent platforms you want to compile and synchronize rules for:
           </p>
           <div id="target-list" style="margin-bottom:20px;">
-            <div class="target-badge selected" data-agent="cursor">🎯 Cursor (.cursorrules / .mdc)</div>
-            <div class="target-badge selected" data-agent="claude">🧠 Claude Code (CLAUDE.md)</div>
-            <div class="target-badge selected" data-agent="windsurf">🏄 Windsurf (.windsurfrules)</div>
-            <div class="target-badge selected" data-agent="antigravity">🛸 Google Antigravity (.agents/)</div>
-            <div class="target-badge selected" data-agent="copilot">🤖 GitHub Copilot</div>
-            <div class="target-badge selected" data-agent="aider">🦙 Aider</div>
-            <div class="target-badge selected" data-agent="cline">🦘 Roo Code / Cline</div>
+            <label class="target-badge"><input type="checkbox" name="target" value="cursor">🎯 Cursor (.cursorrules / .mdc)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="claude">🧠 Claude Code (CLAUDE.md)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="windsurf">🏄 Windsurf (.windsurfrules)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="antigravity">🛸 Google Antigravity (.agents/)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="copilot">🤖 GitHub Copilot</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="aider">🦙 Aider</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="cline">🦘 Roo Code / Cline</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="codex">Codex (AGENTS.md)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="gemini">Gemini CLI (GEMINI.md)</label>
           </div>
-          <button class="btn btn-primary" onclick="triggerSync()">🚀 Sync All Rules Now</button>
-          <div id="sync-result" style="margin-top:16px; font-size:0.88rem;"></div>
+          <button class="btn btn-primary" id="sync-rules" type="button" onclick="triggerSync()" disabled>Sync Selected Targets</button>
+          <div id="sync-result" role="status" style="margin-top:16px; font-size:0.88rem;"></div>
         </div>
 
         <div class="card">
           <h2 class="card-title">📝 Core Project Rules</h2>
-          <textarea id="rules-input" placeholder="Loading rules..."></textarea>
+          <textarea id="rules-input" aria-label="Core project rules" placeholder="Loading rules..."></textarea>
+          <p id="save-result" role="status"></p>
           <div style="margin-top:12px; display:flex; justify-content:flex-end;">
-            <button class="btn btn-secondary" onclick="saveRules()">💾 Save Config</button>
+            <button class="btn btn-secondary" id="save-config" type="button" onclick="saveRules()" disabled>Save Config</button>
           </div>
         </div>
       </div>
@@ -370,8 +375,8 @@
     <div id="tab-lint" class="tab-content">
       <div class="card">
         <div class="score-box">
-          <div class="score-circle" id="score-circle" style="--score: 95;">
-            <div class="score-inner" id="score-val">95%</div>
+          <div class="score-circle" id="score-circle" style="--score: 0;">
+            <div class="score-inner" id="score-val">—</div>
           </div>
           <div>
             <h2 style="font-size:1.4rem; font-weight:800;">Agent Context & Rule Health</h2>
@@ -395,35 +400,80 @@
   </main>
 
   <script>
-    function showTab(id) {
+    function showTab(id, button) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      event.target.classList.add('active');
+      button.classList.add('active');
       document.getElementById('tab-' + id).classList.add('active');
+    }
+
+    const syncButton = document.getElementById('sync-rules');
+    const saveButton = document.getElementById('save-config');
+    const syncResult = document.getElementById('sync-result');
+    const saveResult = document.getElementById('save-result');
+    const rulesInput = document.getElementById('rules-input');
+    const targets = [...document.querySelectorAll('input[name="target"]')];
+
+    async function api(path, options) {
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'The request could not be completed.');
+      }
+      return data;
     }
 
     async function loadData() {
       try {
-        const res = await fetch('/api/config');
-        const data = await res.json();
-        if (data.config) {
-          document.getElementById('rules-input').value = data.config.rules.core.join('\n');
-        }
-      } catch (e) {}
-
+        const { config } = await api('/api/config');
+        rulesInput.value = (config.rules.core ?? []).join('\n');
+        for (const target of targets) target.checked = config.targets.includes(target.value);
+        syncButton.disabled = false;
+        saveButton.disabled = false;
+      } catch (error) {
+        saveResult.textContent = error.message;
+      }
       runLinter();
       loadSkills();
     }
 
+    async function saveRules() {
+      saveButton.disabled = true;
+      saveResult.textContent = 'Saving…';
+      try {
+        await api('/api/config/core', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rules: rulesInput.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean) })
+        });
+        saveResult.textContent = 'Core rules saved.';
+        runLinter();
+      } catch (error) {
+        saveResult.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    }
+
     async function triggerSync() {
-      const res = await fetch('/api/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targets: ['cursor', 'claude', 'windsurf', 'antigravity', 'copilot', 'aider', 'cline'] })
-      });
-      const data = await res.json();
-      if (data.success) {
-        document.getElementById('sync-result').innerHTML = `<span style="color:var(--emerald)">✔ Successfully synchronized ${data.result.totalFiles} files across all agents!</span>`;
+      const selected = targets.filter(input => input.checked).map(input => input.value);
+      if (!selected.length) {
+        syncResult.textContent = 'Select at least one target.';
+        return;
+      }
+      syncButton.disabled = true;
+      syncResult.textContent = 'Synchronizing…';
+      try {
+        const { result } = await api('/api/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targets: selected })
+        });
+        syncResult.textContent = `Processed ${result.totalFiles} rule files for ${result.outputs.length} selected targets.`;
+      } catch (error) {
+        syncResult.textContent = error.message;
+      } finally {
+        syncButton.disabled = false;
       }
     }
 
@@ -445,25 +495,32 @@
     }
 
     async function runLinter() {
-      const res = await fetch('/api/lint');
-      const data = await res.json();
-      if (data.success && data.report) {
-        const r = data.report;
-        document.getElementById('score-circle').style.setProperty('--score', r.score);
-        document.getElementById('score-val').innerText = r.score + '%';
-        
-        let html = '';
-        if (r.issues.length === 0) {
-          html = '<p style="color:var(--emerald)">✔ Zero issues found! Your agent rules are perfectly optimized.</p>';
-        } else {
-          r.issues.forEach(iss => {
-            html += `<div class="issue-item issue-${iss.severity}">
-              <strong>[${iss.severity}] ${iss.category}</strong>: ${iss.message}<br>
-              <span style="color:var(--text-muted); font-size:0.8rem;">💡 Fix: ${iss.suggestion}</span>
-            </div>`;
-          });
+      const list = document.getElementById('issues-list');
+      try {
+        const { report } = await api('/api/lint');
+        document.getElementById('score-circle').style.setProperty('--score', report.score);
+        document.getElementById('score-val').textContent = report.score + '%';
+        if (report.issues.length === 0) {
+          list.textContent = 'No issues found by this scan.';
+          return;
         }
-        document.getElementById('issues-list').innerHTML = html;
+
+        const findings = report.issues.map(issue => {
+          const finding = document.createElement('div');
+          finding.classList.add('issue-item');
+          if (['CRITICAL', 'WARNING', 'INFO'].includes(issue.severity)) {
+            finding.classList.add('issue-' + issue.severity);
+          }
+          const heading = document.createElement('strong');
+          heading.textContent = `[${issue.severity}] ${issue.category}`;
+          const suggestion = document.createElement('span');
+          suggestion.textContent = 'Fix: ' + issue.suggestion;
+          finding.append(heading, ': ' + issue.message, document.createElement('br'), suggestion);
+          return finding;
+        });
+        list.replaceChildren(...findings);
+      } catch (error) {
+        list.textContent = error.message;
       }
     }
 

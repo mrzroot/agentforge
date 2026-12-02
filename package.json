@@ -38,7 +38,7 @@
     "prepare": "npm run build",
     "watch": "tsc -w",
     "start": "node bin/agentforge.js",
-    "test": "node test/test.js",
+    "test": "node test/test.js && node --test test/studio.test.js",
     "benchmark": "node test/benchmark_tokens.js",
     "dev:ui": "node dist/cli/commands/ui.js"
   },
