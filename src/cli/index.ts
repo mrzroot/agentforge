@@ -18,7 +18,7 @@ export function createCli(): Command {
   program
     .name('agentforge')
     .description('⚡ The Universal AI Coding Agent Toolkit & Operating System')
-    .version('1.1.0');
+    .version(require('../../package.json').version);
 
   // init command
   program
