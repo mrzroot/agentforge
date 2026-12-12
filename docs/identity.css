@@ -42,8 +42,8 @@ html[data-theme=light] .brand small{color:#c53c09}
 html[data-theme=light] .eyebrow span,html[data-theme=light] .eyebrow span span{color:#8e5704}
 html[data-theme=light] .bar>span,html[data-theme=light] .bar>span span{color:#746352}
 html[data-theme=light] .wrap>span,html[data-theme=light] .wrap>span span{color:#716150}
-html[data-theme=dark] .bar>span,html[data-theme=dark] .bar>span span{color:#947d69}
-html[data-theme=dark] .wrap>span,html[data-theme=dark] .wrap>span span{color:#8b7562}
+html[data-theme=dark] .bar>span,html[data-theme=dark] .bar>span span{color:#b0cac8}
+html[data-theme=dark] .wrap>span,html[data-theme=dark] .wrap>span span{color:#abc4c0}
 @media(max-width:520px){.top nav a{white-space:nowrap}.brand small{display:none}}
 
 /* QA: keep the "A" (automatic) badge anchored to the theme button */

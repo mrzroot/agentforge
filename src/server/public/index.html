@@ -11,7 +11,7 @@
       --bg: #090d16;
       --card-bg: rgba(18, 24, 38, 0.7);
       --card-border: rgba(255, 255, 255, 0.08);
-      --accent: #6366f1;
+      --accent: #5146ce;
       --accent-glow: rgba(99, 102, 241, 0.25);
       --cyan: #06b6d4;
       --emerald: #10b981;
@@ -29,7 +29,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      line-height: 1.55;
     }
 
     /* Ambient Glow */
@@ -67,7 +67,7 @@
       letter-spacing: -0.5px;
     }
     .brand-badge {
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      background: linear-gradient(110deg, #c2bdff, #56deed);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -126,7 +126,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
       gap: 24px;
     }
 
@@ -161,7 +161,7 @@
       transition: all 0.2s;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      background: linear-gradient(135deg, #5748d9, #4138ae);
       color: #fff;
       box-shadow: 0 4px 14px var(--accent-glow);
     }
@@ -284,6 +284,39 @@
     .issue-INFO { border-left-color: var(--cyan); }
     .target-badge input { accent-color: var(--cyan); margin-inline-end: 6px; }
     :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    button, input { font-family: inherit; }
+    button:disabled { opacity: .65; cursor: default; }
+    .brand-badge { font: inherit; }
+    .card { min-width: 0; overflow-wrap: anywhere; }
+    .score-box { flex-wrap: wrap; }
+    #target-list {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    }
+    .target-badge { margin: 0; min-height: 46px; }
+    .target-badge:hover, .btn-secondary:hover { border-color: #818cf8; }
+    .target-badge input { width: 17px; height: 17px; flex: none; }
+    .btn { justify-content: center; min-height: 44px; }
+    [role=status]:not(:empty) { margin-block-start: 12px; color: #cbd5e1; }
+    .skill { background: #161d2d; border-radius: 12px; padding: 16px; }
+    .skill h3 { font-size: 1rem; }
+    .skill p { color: var(--text-muted); margin: 6px 0 12px; font-size: .9rem; }
+    @media (max-width: 1020px) {
+      header { position: static; flex-direction: column; align-items: stretch; gap: 16px; padding: 16px; }
+      .nav-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+      .tab-btn { padding: 8px 4px; min-height: 44px; }
+      main { padding: 16px; }
+      .grid-2 { gap: 16px; }
+      .card { padding: 16px; }
+      .btn { width: 100%; }
+      textarea { font-size: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-content.active { animation: none; }
+      .btn, .tab-btn { transition: none; }
+      .btn-primary:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -293,15 +326,15 @@
   <header>
     <div class="brand">
       <span>⚡</span>
-      <span class="brand-badge">AgentForge</span>
+      <h1 class="brand-badge">AgentForge</h1>
       <span class="pill">v1.0.0</span>
     </div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="showTab('sync', this)">🔄 Multi-Agent Sync</button>
-      <button class="tab-btn" onclick="showTab('compress', this)">⚡ Token Compressor</button>
-      <button class="tab-btn" onclick="showTab('lint', this)">🛡️ Rule Linter</button>
-      <button class="tab-btn" onclick="showTab('skills', this)">🧩 Skills Library</button>
-    </div>
+    <nav class="nav-tabs" aria-label="Tools">
+      <button class="tab-btn active" aria-pressed="true" aria-controls="tab-sync" onclick="showTab('sync', this)">Multi-Agent Sync</button>
+      <button class="tab-btn" aria-pressed="false" aria-controls="tab-compress" onclick="showTab('compress', this)">Token Compressor</button>
+      <button class="tab-btn" aria-pressed="false" aria-controls="tab-lint" onclick="showTab('lint', this)">Rule Linter</button>
+      <button class="tab-btn" aria-pressed="false" aria-controls="tab-skills" onclick="showTab('skills', this)">Skills Library</button>
+    </nav>
   </header>
 
   <main>
@@ -314,13 +347,13 @@
             Select the agent platforms you want to compile and synchronize rules for:
           </p>
           <div id="target-list" style="margin-bottom:20px;">
-            <label class="target-badge"><input type="checkbox" name="target" value="cursor">🎯 Cursor (.cursorrules / .mdc)</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="claude">🧠 Claude Code (CLAUDE.md)</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="windsurf">🏄 Windsurf (.windsurfrules)</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="antigravity">🛸 Google Antigravity (.agents/)</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="copilot">🤖 GitHub Copilot</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="aider">🦙 Aider</label>
-            <label class="target-badge"><input type="checkbox" name="target" value="cline">🦘 Roo Code / Cline</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="cursor">Cursor (.cursorrules / .mdc)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="claude">Claude Code (CLAUDE.md)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="windsurf">Windsurf (.windsurfrules)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="antigravity">Google Antigravity (.agents/)</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="copilot">GitHub Copilot</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="aider">Aider</label>
+            <label class="target-badge"><input type="checkbox" name="target" value="cline">Roo Code / Cline</label>
             <label class="target-badge"><input type="checkbox" name="target" value="codex">Codex (AGENTS.md)</label>
             <label class="target-badge"><input type="checkbox" name="target" value="gemini">Gemini CLI (GEMINI.md)</label>
           </div>
@@ -344,15 +377,16 @@
       <div class="grid-2">
         <div class="card">
           <h2 class="card-title">📥 Full Implementation Code</h2>
-          <textarea id="raw-code" placeholder="Paste full source code (Python, TS, Go, Rust, etc.) here to test AST skeleton reduction..."></textarea>
+          <textarea id="raw-code" aria-label="Source code" placeholder="Paste full source code (Python, TS, Go, Rust, etc.) here to test AST skeleton reduction..."></textarea>
           <div style="margin-top:12px;">
-            <button class="btn btn-primary" onclick="compressCode()">⚡ Compress & Extract AST Skeleton</button>
+            <button class="btn btn-primary" onclick="compressCode(this)">Compress code</button>
+            <p id="compress-result" role="status"></p>
           </div>
         </div>
 
         <div class="card">
           <h2 class="card-title">📤 Token-Optimized Context Skeleton</h2>
-          <textarea id="compressed-code" readonly placeholder="Compressed AST skeleton will appear here..."></textarea>
+          <textarea id="compressed-code" aria-label="Compressed skeleton" readonly placeholder="Compressed AST skeleton will appear here..."></textarea>
           <div class="stats-row" id="compress-stats">
             <div class="stat-card">
               <div class="stat-num" id="stat-saved">0%</div>
@@ -392,7 +426,7 @@
     <div id="tab-skills" class="tab-content">
       <div class="card">
         <h2 class="card-title">🧩 Agent Skills Marketplace</h2>
-        <div id="skills-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:16px;">
+        <div id="skills-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px; margin-top:16px;">
           <!-- Injected via JS -->
         </div>
       </div>
@@ -401,9 +435,11 @@
 
   <script>
     function showTab(id, button) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.classList.toggle('active', tab === button);
+        tab.setAttribute('aria-pressed', String(tab === button));
+      });
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      button.classList.add('active');
       document.getElementById('tab-' + id).classList.add('active');
     }
 
@@ -477,20 +513,31 @@
       }
     }
 
-    async function compressCode() {
-      const code = document.getElementById('raw-code').value;
-      if (!code) return;
-      const res = await fetch('/api/compress', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, filename: 'app.ts' })
-      });
-      const data = await res.json();
-      if (data.success) {
-        document.getElementById('compressed-code').value = data.skeleton.skeletonCode;
-        document.getElementById('stat-saved').innerText = data.stats.savingsPercentage + '%';
-        document.getElementById('stat-orig').innerText = data.stats.originalTokens;
-        document.getElementById('stat-comp').innerText = data.stats.compressedTokens;
+    async function compressCode(button) {
+      const input = document.getElementById('raw-code');
+      const status = document.getElementById('compress-result');
+      if (!input.value.trim()) {
+        status.textContent = 'Enter source code to compress.';
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Compressing…';
+      try {
+        const { skeleton, stats } = await api('/api/compress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: input.value, filename: 'app.ts' })
+        });
+        document.getElementById('compressed-code').value = skeleton.skeletonCode;
+        document.getElementById('stat-saved').textContent = stats.savingsPercentage + '%';
+        document.getElementById('stat-orig').textContent = stats.originalTokens;
+        document.getElementById('stat-comp').textContent = stats.compressedTokens;
+        status.textContent = 'Compression complete.';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
       }
     }
 
@@ -525,18 +572,25 @@
     }
 
     async function loadSkills() {
-      const res = await fetch('/api/skills');
-      const data = await res.json();
-      if (data.success) {
-        let html = '';
-        data.available.forEach(s => {
-          html += `<div style="background:rgba(255,255,255,0.03); border:1px solid var(--card-border); border-radius:12px; padding:16px;">
-            <h3 style="font-size:1rem; font-weight:700; margin-bottom:6px;">${s.name}</h3>
-            <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">${s.description}</p>
-            <span class="pill">${s.category}</span>
-          </div>`;
-        });
-        document.getElementById('skills-grid').innerHTML = html;
+      const grid = document.getElementById('skills-grid');
+      try {
+        const { available } = await api('/api/skills');
+        grid.replaceChildren(...available.map(skill => {
+          const card = document.createElement('article');
+          card.className = 'skill';
+          const title = document.createElement('h3');
+          title.textContent = skill.name;
+          const description = document.createElement('p');
+          description.textContent = skill.description;
+          const category = document.createElement('span');
+          category.className = 'pill';
+          category.textContent = skill.category;
+          card.append(title, description, category);
+          return card;
+        }));
+        if (!available.length) grid.textContent = 'No skills available.';
+      } catch (error) {
+        grid.textContent = error.message;
       }
     }
 

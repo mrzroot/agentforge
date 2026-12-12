@@ -27,5 +27,5 @@ html .top .brand img{width:22px;height:22px}
 html .top .brand :is(small,.long){display:none}
 html .top nav{gap:6px;flex-shrink:0}
 html .top .gh{padding-inline:6px}
-html .top .lang button{padding-inline:6px}
+html .top .lang button{min-inline-size:32px;min-block-size:36px;padding-inline:6px}
 }
